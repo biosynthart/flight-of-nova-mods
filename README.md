@@ -62,3 +62,4 @@ discovery about it belong to Aerovery Lab and the Flight of Nova community.
 Special thanks to Qwen4-35B-A3B for the assistance that made this project possible.
 
 Author: jader467
+License: [MIT](LICENSE) — Copyright (c) 2026 BioSynthArt Studios
