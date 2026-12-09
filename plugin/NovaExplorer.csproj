@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>NovaExplorer</AssemblyName>
+    <RootNamespace>NovaExplorer</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>portable</DebugType>
+
+    <!-- Identity -->
+    <Version>1.0.0</Version>
+    <Authors>jader467</Authors>
+    <Company>jader467</Company>
+    <Product>Nova Explorer</Product>
+    <Description>Starter BepInEx plugin for Flight of Nova: scene logging, example Harmony patches, and an in-game poke window (F1).</Description>
+
+    <!-- Where the game + BepInEx live. Normally set for you:
+         ./build.sh / .\build.ps1 locate the game and pass -p:GameDir=...,
+         or export NOVA_GAME_DIR=/path/to/FlightOfNova yourself. -->
+    <GameDir Condition=" '$(GameDir)' == '' ">$(NOVA_GAME_DIR)</GameDir>
+    <ManagedDir>$(GameDir)/FlightOfNova_Data/Managed</ManagedDir>
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <PluginsDir>$(GameDir)/BepInEx/plugins</PluginsDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateGameDir" BeforeTargets="BeforeBuild">
+    <Error Condition=" '$(GameDir)' == '' "
+           Text="GameDir is not set. Run ./build.sh or .\build.ps1 (they locate the game automatically), or pass -p:GameDir=&lt;path-to-FlightOfNova&gt;, or export NOVA_GAME_DIR=&lt;path&gt;." />
+    <Error Condition=" !Exists('$(ManagedDir)/Assembly-CSharp.dll') "
+           Text="No Flight of Nova install found at '$(GameDir)' (missing FlightOfNova_Data/Managed/Assembly-CSharp.dll). Set NOVA_GAME_DIR or pass -p:GameDir=... ." />
+    <Error Condition=" !Exists('$(BepInExCoreDir)/BepInEx.dll') "
+           Text="BepInEx is not installed inside '$(GameDir)'. Run ./setup.sh (or .\setup.ps1) first." />
+  </Target>
+
+  <ItemGroup>
+    <!-- BepInEx + Harmony (from the installed BepInEx folder) -->
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExCoreDir)/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCoreDir)/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Unity engine modules (the game's own copies) -->
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(ManagedDir)/UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(ManagedDir)/UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputModule">
+      <HintPath>$(ManagedDir)/UnityEngine.InputModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)/UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- The game's own code — lets the plugin reference real classes (vk, PlayerBasicDataSet, ...) -->
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- After every build, deploy the DLL straight into the game's BepInEx/plugins folder. -->
+  <Target Name="DeployToGame" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).pdb"
+          DestinationFolder="$(PluginsDir)"
+          Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
+  </Target>
+
+</Project>

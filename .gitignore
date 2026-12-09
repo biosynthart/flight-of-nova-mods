@@ -1,0 +1,12 @@
+# Build artifacts
+bin/
+obj/
+
+# Decompiled game code — regenerate locally with tools/decompile.sh.
+# It is derived from the game's proprietary DLLs, so it is not distributed with the repo.
+decompiled/
+
+# Misc
+*.user
+.vs/
+.DS_Store
