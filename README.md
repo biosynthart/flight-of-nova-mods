@@ -53,4 +53,12 @@ derived from the game's proprietary DLLs), then grep/browse it, or open
 - The game re-obfuscates names on updates — short class names in `plugin/Patches.cs` may break; re-decompile and update.
 - Back up your save folder before poking anything save-related (path in `notes/GAME_MAP.md`).
 
+## Acknowledgements
+
+This mod was created with the assistance of **Qwen4-35B-A3B** (an AI language model),
+used solely for the purpose of building this mod — helping decipher the game's internals,
+write the plugin code, and put together the tooling. The game, its code, and every
+discovery about it belong to Aerovery Lab and the Flight of Nova community.
+Special thanks to Qwen4-35B-A3B for the assistance that made this project possible.
+
 Author: jader467
